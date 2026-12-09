@@ -25,24 +25,6 @@ namespace GK_Projekt3
             InitializeComponent();
 
         }
-
-
-        private void ByteOnly(object sender, TextCompositionEventArgs e)
-        {
-            byte val;
-            string text = (e.Source as TextBox)!.Text + e.Text;
-
-            try
-            {
-                val = Convert.ToByte(text);
-            }
-            catch
-            {
-                e.Handled = true;
-                return;
-            }
-            e.Handled = val <=0;
-        }
     }
 
     

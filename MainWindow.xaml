@@ -4,10 +4,17 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GK_Projekt3"
+        xmlns:converters="clr-namespace:GK_Projekt3.Converters"
+        xmlns:validators="clr-namespace:GK_Projekt3.Validators"
         mc:Ignorable="d"
         Title="Color Reduction" Height="750" Width="1500"
         ResizeMode="NoResize" FontSize="15">
 
+    <Window.Resources>
+        <converters:RadioIntConverter x:Key="radioIntConverter"/>
+        <converters:IntToEnabled x:Key="intToEnabledConverter"/>
+    </Window.Resources>
+    
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"></RowDefinition>
@@ -32,22 +39,33 @@
             <StackPanel Grid.Column="0">
                 <GroupBox Header="Algorithms">
                     <StackPanel>
-                        <RadioButton Content="average dithering"></RadioButton>
-                        <RadioButton Content="error diffusion dithering"></RadioButton>
-                        <RadioButton Content="ordered dithering random"></RadioButton>
-                        <RadioButton Content="ordered dithering relative"></RadioButton>
-                        <RadioButton Content="popularity algorithm"></RadioButton>
+                        <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=0}" Content="average dithering"></RadioButton>
+                        <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=1}" Content="error diffusion dithering"></RadioButton>
+                        <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=2}" Content="ordered dithering random"></RadioButton>
+                        <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=3}" Content="ordered dithering relative"></RadioButton>
+                        <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=4}" Content="popularity algorithm"></RadioButton>
+                        <Button Content="Refresh" Width="100" HorizontalAlignment="Right" Command="{Binding Refresh}"></Button>
                     </StackPanel>
                 </GroupBox>
                 <GroupBox Header="Params">
                     <StackPanel>
-                        <GroupBox Header="Params for dithering">
+                        <GroupBox IsEnabled="{Binding ChosenAlgorithm, Converter={StaticResource intToEnabledConverter},ConverterParameter=0}" Header="Params for dithering">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
                                     <Label Content="Kr" Width="30"></Label>
-                                    <TextBox Width="100" VerticalAlignment="Center" TextAlignment="Center" 
-                                             PreviewTextInput="ByteOnly" MaxLength="3" 
-                                             Text="{Binding Kr,UpdateSourceTrigger=PropertyChanged}"></TextBox>
+                                    <TextBox Width="100" VerticalAlignment="Center" TextAlignment="Center" MaxLength="3">
+                                        <TextBox.Text>
+                                            <Binding Path="Kr" UpdateSourceTrigger="PropertyChanged">
+                                                <Binding.Converter>
+                                                    <converters:ByteTextConverter></converters:ByteTextConverter>
+                                                </Binding.Converter>
+                                                <Binding.ValidationRules>
+                                                    <validators:TextByteRule></validators:TextByteRule>
+                                                </Binding.ValidationRules>
+                                                
+                                            </Binding>
+                                        </TextBox.Text>
+                                    </TextBox>
                                     <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                                         <Button Width="25" Height="11" Content="/\" FontSize="5"  FontWeight="Bold"
                                                 Command="{Binding KrUp}"></Button>
@@ -58,9 +76,19 @@
 
                                 <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
                                     <Label Content="Kg" Width="30"></Label>
-                                    <TextBox Width="100" VerticalAlignment="Center" TextAlignment="Center" 
-                                             PreviewTextInput="ByteOnly" MaxLength="3"
-                                              Text="{Binding Kg,UpdateSourceTrigger=PropertyChanged}"></TextBox>
+                                    <TextBox Width="100" VerticalAlignment="Center" TextAlignment="Center" MaxLength="3">
+                                        <TextBox.Text>
+                                            <Binding Path="Kg" UpdateSourceTrigger="PropertyChanged">
+                                                <Binding.Converter>
+                                                    <converters:ByteTextConverter></converters:ByteTextConverter>
+                                                </Binding.Converter>
+                                                <Binding.ValidationRules>
+                                                    <validators:TextByteRule></validators:TextByteRule>
+                                                </Binding.ValidationRules>
+
+                                            </Binding>
+                                        </TextBox.Text>
+                                    </TextBox>
                                     <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                                         <Button Width="25" Height="11" Content="/\" FontSize="5"  FontWeight="Bold"
                                             Command="{Binding KgUp}"></Button>
@@ -70,9 +98,19 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
                                     <Label Content="Kb" Width="30"></Label>
-                                    <TextBox Width="100" VerticalAlignment="Center" TextAlignment="Center" 
-                                             PreviewTextInput="ByteOnly" MaxLength="3"
-                                              Text="{Binding Kb,UpdateSourceTrigger=PropertyChanged}"></TextBox>
+                                    <TextBox Width="100" VerticalAlignment="Center" TextAlignment="Center" MaxLength="3">
+                                        <TextBox.Text>
+                                            <Binding Path="Kb" UpdateSourceTrigger="PropertyChanged">
+                                                <Binding.Converter>
+                                                    <converters:ByteTextConverter></converters:ByteTextConverter>
+                                                </Binding.Converter>
+                                                <Binding.ValidationRules>
+                                                    <validators:TextByteRule></validators:TextByteRule>
+                                                </Binding.ValidationRules>
+
+                                            </Binding>
+                                        </TextBox.Text>
+                                    </TextBox>
                                     <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                                         <Button Width="25" Height="11" Content="/\" FontSize="5"  FontWeight="Bold"
                                             Command="{Binding KbUp}"></Button>
@@ -83,8 +121,12 @@
                             </StackPanel>
 
                         </GroupBox>
-                        <GroupBox Header="Params for error diffusion algorithm"></GroupBox>
-                        <GroupBox Header="Params for popularity algorithm"></GroupBox>
+                        <GroupBox IsEnabled="{Binding ChosenAlgorithm, Converter={StaticResource intToEnabledConverter},ConverterParameter=1}" Header="Params for error diffusion algorithm">
+                            <Label Content="test"></Label>
+                        </GroupBox>
+                        <GroupBox IsEnabled="{Binding ChosenAlgorithm, Converter={StaticResource intToEnabledConverter},ConverterParameter=2}" Header="Params for popularity algorithm">
+                            <Label Content="test"></Label>
+                        </GroupBox>
                     </StackPanel>
                 </GroupBox>
             </StackPanel>

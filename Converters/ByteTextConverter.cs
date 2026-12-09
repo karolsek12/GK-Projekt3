@@ -12,12 +12,16 @@ namespace GK_Projekt3.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            throw new NotImplementedException();
+            int b = (int)value;
+
+            return b.ToString();
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            throw new NotImplementedException();
+            string s = (string)value;
+
+            return System.Convert.ToInt16(s);
         }
     }
 }

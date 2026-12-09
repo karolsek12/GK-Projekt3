@@ -1,26 +1,33 @@
-﻿using Microsoft.Win32;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
+using System.Drawing;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
-using System.Drawing;
-using System.Windows.Media.Imaging;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Media.Media3D;
+using GK_Projekt3.Algorithms;
+using Microsoft.Win32;
 
 namespace GK_Projekt3
 {
+
     public class MainWindowViewModel : INotifyPropertyChanged
     {
-        private byte _kr;
-        private byte _kg;
-        private byte _kb;
+        private int _kr;
+        private int _kg;
+        private int _kb;
 
         private long _k;
+
+        private int _chosenAlg;
 
         private RelayCommand _krUp;
         private RelayCommand _krDown;
@@ -31,27 +38,35 @@ namespace GK_Projekt3
 
         private RelayCommand _load;
 
+        private RelayCommand _refresh;
+
         private WriteableBitmap? _originalImage;
         private WriteableBitmap? _alteredImage;
 
+        private Action<uint[], uint[], AlgorithmParams>[] _algorithms = [
+            AverageDitheringAlgorithm.AverageDithering
+            ];
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public MainWindowViewModel()
         {
-            _kr = 255;
-            _kg = 255;
-            _kb = 255;
+            _kr = 2;
+            _kg = 2;
+            _kb = 2;
 
-            _k = 255*255*255;
+            _k = 100;
 
-            _krUp = new RelayCommand(() => Kr++, () => Kr < byte.MaxValue);
-            _krDown = new RelayCommand(() => Kr--, () => Kr > 1);
-            _kgUp = new RelayCommand(() => Kg++, () => Kg < byte.MaxValue);
-            _kgDown = new RelayCommand(() => Kg--, () => Kg > 1);
-            _kbUp = new RelayCommand(() => Kb++, () => Kb < byte.MaxValue);
-            _kbDown = new RelayCommand(() => Kb--, () => Kb > 1);
+            _chosenAlg = 0;
+
+            _krUp = new RelayCommand(() => Kr++, () => Kr < 256);
+            _krDown = new RelayCommand(() => Kr--, () => Kr > 2);
+            _kgUp = new RelayCommand(() => Kg++, () => Kg < 256);
+            _kgDown = new RelayCommand(() => Kg--, () => Kg > 2);
+            _kbUp = new RelayCommand(() => Kb++, () => Kb < 256);
+            _kbDown = new RelayCommand(() => Kb--, () => Kb > 2);
             _load = new RelayCommand(() => LoadImage());
+            _refresh = new RelayCommand(() => RefreshImage(), () => _originalImage != null);
             _originalImage = null;
             _alteredImage = null;
 
@@ -76,6 +91,74 @@ namespace GK_Projekt3
             return;
         }
 
+        private void RefreshImage()
+        {
+            if (_originalImage == null)
+                return;
+           
+
+            int width = _originalImage.PixelWidth;
+            int height = _originalImage.PixelHeight;
+            int size = width*height;
+            uint[] ogColors = new uint[size];
+            uint[] altColors = new uint[size];
+
+
+            WriteableBitmap altered;
+            Int32Rect rect = new Int32Rect(0, 0, width, height);
+            IntPtr buffer;
+
+            AlgorithmParams algPar = new AlgorithmParams(_kr,_kg,_kb,_k);
+
+            altered = new WriteableBitmap(width, height, _originalImage.DpiX, _originalImage.DpiY, _originalImage.Format, _originalImage.Palette);
+            try
+            {
+                _originalImage.Lock();
+
+                unsafe { 
+
+                    buffer = _originalImage.BackBuffer;
+
+                    for(int i = 0; i < size; i++)
+                    {
+                        ogColors[i] = *((uint*)(buffer+4*i));
+                    }
+
+                }
+            }
+            finally
+            {
+                _originalImage.Unlock();
+            }
+
+            _algorithms[_chosenAlg].Invoke(ogColors, altColors, algPar);
+
+            try
+            {
+                altered.Lock();
+
+                unsafe
+                {
+                    buffer = altered.BackBuffer;
+
+                    for(int i = 0; i < size; i++)
+                    {
+                        *((uint*)(buffer + 4*i)) = altColors[i];
+                    }
+
+                }
+                altered.AddDirtyRect(rect);
+            }
+            finally
+            {
+                altered.Unlock();
+            }
+            
+
+            AlteredImage = altered;
+            
+        }
+
         private void ParamChanged(object? sender, PropertyChangedEventArgs e)
         {
             switch (e.PropertyName)
@@ -92,11 +175,15 @@ namespace GK_Projekt3
                     _kbUp.RaiseCanExecuteChanged();
                     _kbDown.RaiseCanExecuteChanged();
                     break;
+                case nameof(OriginalImage):
+                    _refresh.RaiseCanExecuteChanged();
+                    break;
             }
+
 
         }
 
-        public byte Kr
+        public int Kr
         {
             set
             {
@@ -109,7 +196,7 @@ namespace GK_Projekt3
             }
         }
 
-        public byte Kg
+        public int Kg
         {
             set
             {
@@ -122,7 +209,7 @@ namespace GK_Projekt3
             }
         }
 
-        public byte Kb
+        public int Kb
         {
             set
             {
@@ -135,14 +222,27 @@ namespace GK_Projekt3
             }
         }
 
+        public int ChosenAlgorithm
+        {
+            set
+            {
+                SetProperty(ref _chosenAlg, value);
+            }
+            get
+            {
+                return _chosenAlg;
+            }
+        }
+
         public RelayCommand KrUp => _krUp;
         public RelayCommand KrDown => _krDown;
         public RelayCommand KgUp => _kgUp;
         public RelayCommand KgDown => _kgDown;
         public RelayCommand KbUp => _kbUp;
         public RelayCommand KbDown => _kbDown;
-
         public RelayCommand Load => _load;
+
+        public RelayCommand Refresh => _refresh;
 
         public WriteableBitmap? OriginalImage
         {
