@@ -27,7 +27,10 @@ namespace GK_Projekt3
 
         private long _k;
 
+        private double _errorStrength;
+
         private int _chosenAlg;
+        private string _chosenAlgName;
 
         private RelayCommand _krUp;
         private RelayCommand _krDown;
@@ -43,8 +46,9 @@ namespace GK_Projekt3
         private WriteableBitmap? _originalImage;
         private WriteableBitmap? _alteredImage;
 
-        private Action<uint[], uint[], AlgorithmParams>[] _algorithms = [
-            AverageDitheringAlgorithm.AverageDithering
+        private DitheringAlgorithm[] _algorithms = [
+            new DitheringAlgorithm(AverageDitheringAlgorithm.AverageDithering,"average dithering"),
+            new DitheringAlgorithm(ErrorDiffusionAlgorithm.ErrorDiffusionDithering,"error diffusion dithering")
             ];
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -57,7 +61,10 @@ namespace GK_Projekt3
 
             _k = 100;
 
+            _errorStrength = 1.0;
+
             _chosenAlg = 0;
+            _chosenAlgName = "";
 
             _krUp = new RelayCommand(() => Kr++, () => Kr < 256);
             _krDown = new RelayCommand(() => Kr--, () => Kr > 2);
@@ -108,7 +115,7 @@ namespace GK_Projekt3
             Int32Rect rect = new Int32Rect(0, 0, width, height);
             IntPtr buffer;
 
-            AlgorithmParams algPar = new AlgorithmParams(_kr,_kg,_kb,_k);
+            AlgorithmParams algPar = new AlgorithmParams(_kr,_kg,_kb,_k,width,_errorStrength);
 
             altered = new WriteableBitmap(width, height, _originalImage.DpiX, _originalImage.DpiY, _originalImage.Format, _originalImage.Palette);
             try
@@ -131,7 +138,7 @@ namespace GK_Projekt3
                 _originalImage.Unlock();
             }
 
-            _algorithms[_chosenAlg].Invoke(ogColors, altColors, algPar);
+            _algorithms[_chosenAlg].Algorithm.Invoke(ogColors, altColors, algPar);
 
             try
             {
@@ -156,7 +163,7 @@ namespace GK_Projekt3
             
 
             AlteredImage = altered;
-            
+            ChosenAlgorithmName = _algorithms[_chosenAlg].Name;
         }
 
         private void ParamChanged(object? sender, PropertyChangedEventArgs e)
@@ -222,6 +229,18 @@ namespace GK_Projekt3
             }
         }
 
+        public double ErrorStrength
+        {
+            set
+            {
+                SetProperty(ref _errorStrength, value);
+            }
+            get
+            {
+                return _errorStrength;
+            }
+        }
+
         public int ChosenAlgorithm
         {
             set
@@ -233,6 +252,21 @@ namespace GK_Projekt3
                 return _chosenAlg;
             }
         }
+
+        public string ChosenAlgorithmName
+        {
+            set
+            {
+                SetProperty(ref _chosenAlgName,value);
+            }
+            get
+            {
+                return _chosenAlgName;
+            }
+            
+
+        }
+
 
         public RelayCommand KrUp => _krUp;
         public RelayCommand KrDown => _krDown;

@@ -12,13 +12,17 @@ namespace GK_Projekt3
         public int kg;
         public int kb;
         public long k;
+        public int width;
+        public double errorStrength;
 
-        public AlgorithmParams(int kr, int kg, int kb, long k)
+        public AlgorithmParams(int kr, int kg, int kb, long k,int width,double errorStrength)
         {
             this.kr = kr;
             this.kg = kg;
             this.kb = kb;
             this.k = k;
+            this.width = width;
+            this.errorStrength = errorStrength;
         }
     }
 

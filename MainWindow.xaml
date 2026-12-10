@@ -122,7 +122,13 @@
 
                         </GroupBox>
                         <GroupBox IsEnabled="{Binding ChosenAlgorithm, Converter={StaticResource intToEnabledConverter},ConverterParameter=1}" Header="Params for error diffusion algorithm">
-                            <Label Content="test"></Label>
+                            <StackPanel Orientation="Horizontal">
+                                <Label Content="{Binding ErrorStrength}" ContentStringFormat="Strength {0:F1}"></Label>
+                                <Label Content="0.0"></Label>
+                                <Slider Minimum="0.0" Maximum="2.0" TickFrequency="1" VerticalAlignment="Center" Width="100"
+                                        Value="{Binding ErrorStrength,Mode=TwoWay}"></Slider>
+                                <Label Content="2.0"></Label>
+                            </StackPanel>
                         </GroupBox>
                         <GroupBox IsEnabled="{Binding ChosenAlgorithm, Converter={StaticResource intToEnabledConverter},ConverterParameter=2}" Header="Params for popularity algorithm">
                             <Label Content="test"></Label>
@@ -154,7 +160,7 @@
                     <RowDefinition Height="*"></RowDefinition>
                 </Grid.RowDefinitions>
 
-                <Label Grid.Row="0" Content="Image after deployment of" FontSize="25"></Label>
+                <Label Grid.Row="0" Content="{Binding ChosenAlgorithmName}" ContentStringFormat="Image after deployment of {0}" FontSize="25"></Label>
                 <Border Grid.Row="1" BorderBrush="Black" BorderThickness="5"
      HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                     <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
