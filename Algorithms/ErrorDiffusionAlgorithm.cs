@@ -21,6 +21,7 @@ namespace GK_Projekt3.Algorithms
             int[] closest = new int[256];
             int bucketNum;
             int n;
+            int row;
 
             double[,] exact = new double[size,3];
             double error;
@@ -62,12 +63,14 @@ namespace GK_Projekt3.Algorithms
 
                     error *= strength;
 
-                    if(i+1 < size)
+                    row = i % width;
+
+                    if(row < width -1 && i+1 < size)
                     {
                         exact[i + 1,c] += error * (7.0 / 16.0); //right
                     }
 
-                    if(i + width -1 < size)
+                    if(row > 0 && i + width -1 < size)
                     {
                         exact[i + width - 1, c] += error * (3.0 / 16.0); // left under
                     }
@@ -77,7 +80,7 @@ namespace GK_Projekt3.Algorithms
                         exact[i + width, c] += error * (5.0 / 16.0); // center under
                     }
 
-                    if (i + width + 1 < size)
+                    if (row < width -1 &&  i + width + 1 < size)
                     {
                         exact[i + width + 1, c] += error * (1.0 / 16.0); // right under
                     }

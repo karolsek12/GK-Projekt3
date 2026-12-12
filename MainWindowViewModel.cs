@@ -25,7 +25,7 @@ namespace GK_Projekt3
         private int _kg;
         private int _kb;
 
-        private long _k;
+        private int _k;
 
         private double _errorStrength;
 
@@ -48,7 +48,10 @@ namespace GK_Projekt3
 
         private DitheringAlgorithm[] _algorithms = [
             new DitheringAlgorithm(AverageDitheringAlgorithm.AverageDithering,"average dithering"),
-            new DitheringAlgorithm(ErrorDiffusionAlgorithm.ErrorDiffusionDithering,"error diffusion dithering")
+            new DitheringAlgorithm(ErrorDiffusionAlgorithm.ErrorDiffusionDithering,"error diffusion dithering"),
+            new DitheringAlgorithm(OrderedDitheringAlgorithm.OrderedDitheringRandom,"ordered dithering random"),
+            new DitheringAlgorithm(OrderedDitheringAlgorithm.OrderedDitheringRelative,"ordered dithering relative"),
+            new DitheringAlgorithm(PopularityDitheringAlgorithm.PopularityDithering,"popularity dithering")
             ];
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -59,7 +62,7 @@ namespace GK_Projekt3
             _kg = 2;
             _kb = 2;
 
-            _k = 100;
+            _k = 1000;
 
             _errorStrength = 1.0;
 
@@ -226,6 +229,19 @@ namespace GK_Projekt3
             get
             {
                 return _kb;
+            }
+        }
+
+        public int K
+        {
+            set
+            {
+                SetProperty(ref _k, value);
+            }
+
+            get
+            {
+                return _k;
             }
         }
 

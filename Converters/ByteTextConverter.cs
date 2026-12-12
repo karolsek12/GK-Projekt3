@@ -21,7 +21,7 @@ namespace GK_Projekt3.Converters
         {
             string s = (string)value;
 
-            return System.Convert.ToInt16(s);
+            return System.Convert.ToInt32(s);
         }
     }
 }

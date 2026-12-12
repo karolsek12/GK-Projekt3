@@ -131,7 +131,22 @@
                             </StackPanel>
                         </GroupBox>
                         <GroupBox IsEnabled="{Binding ChosenAlgorithm, Converter={StaticResource intToEnabledConverter},ConverterParameter=2}" Header="Params for popularity algorithm">
-                            <Label Content="test"></Label>
+                            <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
+                                <Label Content="K" Width="30"></Label>
+                                <TextBox Width="100" VerticalAlignment="Center" TextAlignment="Center" MaxLength="8">
+                                    <TextBox.Text>
+                                        <Binding Path="K" UpdateSourceTrigger="PropertyChanged">
+                                            <Binding.Converter>
+                                                <converters:ByteTextConverter></converters:ByteTextConverter>
+                                            </Binding.Converter>
+                                            <Binding.ValidationRules>
+                                                <validators:TextKRule></validators:TextKRule>
+                                            </Binding.ValidationRules>
+
+                                        </Binding>
+                                    </TextBox.Text>
+                                </TextBox>
+                            </StackPanel>
                         </GroupBox>
                     </StackPanel>
                 </GroupBox>
@@ -143,7 +158,7 @@
                     <RowDefinition Height="*"></RowDefinition>
                 </Grid.RowDefinitions>
 
-                <Label Grid.Row="0" Content="Original image" FontSize="25"></Label>
+                <Label Grid.Row="0" Content="Original image" FontSize="20"></Label>
                 <Border Grid.Row="1" BorderBrush="Black" BorderThickness="5"
             HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                     <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch" 
@@ -160,7 +175,7 @@
                     <RowDefinition Height="*"></RowDefinition>
                 </Grid.RowDefinitions>
 
-                <Label Grid.Row="0" Content="{Binding ChosenAlgorithmName}" ContentStringFormat="Image after deployment of {0}" FontSize="25"></Label>
+                <Label Grid.Row="0" Content="{Binding ChosenAlgorithmName}" ContentStringFormat="Image after deployment of {0}" FontSize="20"></Label>
                 <Border Grid.Row="1" BorderBrush="Black" BorderThickness="5"
      HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                     <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
