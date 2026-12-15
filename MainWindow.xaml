@@ -44,7 +44,20 @@
                         <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=2}" Content="ordered dithering random"></RadioButton>
                         <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=3}" Content="ordered dithering relative"></RadioButton>
                         <RadioButton IsChecked="{Binding ChosenAlgorithm, Converter={StaticResource radioIntConverter}, ConverterParameter=4}" Content="popularity algorithm"></RadioButton>
-                        <Button Content="Refresh" Width="100" HorizontalAlignment="Right" Command="{Binding Refresh}"></Button>
+                        <Button Width="100" HorizontalAlignment="Right" Command="{Binding Refresh}">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsPressed"  Value="True">
+                                            <Setter Property="Content" Value="Wait..."></Setter>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed"  Value="False">
+                                            <Setter Property="Content" Value="Refresh"></Setter>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </StackPanel>
                 </GroupBox>
                 <GroupBox Header="Params">
