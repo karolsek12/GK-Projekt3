@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -40,6 +41,7 @@ namespace GK_Projekt3
         private RelayCommand _kbDown;
 
         private RelayCommand _load;
+        private RelayCommand _generateTestImage;
 
         private RelayCommand _refresh;
 
@@ -76,6 +78,7 @@ namespace GK_Projekt3
             _kbUp = new RelayCommand(() => Kb++, () => Kb < 256);
             _kbDown = new RelayCommand(() => Kb--, () => Kb > 2);
             _load = new RelayCommand(() => LoadImage());
+            _generateTestImage = new RelayCommand(() => CreateTestImage());
             _refresh = new RelayCommand(() => RefreshImage(), () => _originalImage != null);
             _originalImage = null;
             _alteredImage = null;
@@ -99,6 +102,11 @@ namespace GK_Projekt3
             }
 
             return;
+        }
+
+        private void CreateTestImage()
+        {
+            OriginalImage = CustomImageCreator.CreateTestImage();
         }
 
         private void RefreshImage()
@@ -291,6 +299,7 @@ namespace GK_Projekt3
         public RelayCommand KbUp => _kbUp;
         public RelayCommand KbDown => _kbDown;
         public RelayCommand Load => _load;
+        public RelayCommand GenerateTestImage => _generateTestImage;
 
         public RelayCommand Refresh => _refresh;
 

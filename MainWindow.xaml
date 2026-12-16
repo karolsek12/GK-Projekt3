@@ -24,6 +24,7 @@
         <Menu Grid.Row="0">
             <MenuItem Header="File">
                 <MenuItem Header="Load" Command="{Binding Load}"></MenuItem>
+                <MenuItem Header="Generate test image" Command="{Binding GenerateTestImage}"></MenuItem>
             </MenuItem>
             
         </Menu>

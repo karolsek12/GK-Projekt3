@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace GK_Projekt3.Algorithms
 {
-    public class OrderedDitheringAlgorithm
+    public static class OrderedDitheringAlgorithm
     {
         public static void OrderedDithering(uint[] original, uint[] altered, AlgorithmParams algParams,bool random)
         {
